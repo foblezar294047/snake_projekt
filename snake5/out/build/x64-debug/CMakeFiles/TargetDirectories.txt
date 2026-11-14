@@ -1,0 +1,5 @@
+C:/Users/peter/source/repos/snake_projekt/snake5/out/build/x64-debug/CMakeFiles/edit_cache.dir
+C:/Users/peter/source/repos/snake_projekt/snake5/out/build/x64-debug/CMakeFiles/rebuild_cache.dir
+C:/Users/peter/source/repos/snake_projekt/snake5/out/build/x64-debug/snake5/CMakeFiles/snake5.dir
+C:/Users/peter/source/repos/snake_projekt/snake5/out/build/x64-debug/snake5/CMakeFiles/edit_cache.dir
+C:/Users/peter/source/repos/snake_projekt/snake5/out/build/x64-debug/snake5/CMakeFiles/rebuild_cache.dir

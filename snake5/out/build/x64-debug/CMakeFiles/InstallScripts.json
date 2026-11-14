@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/peter/source/repos/snake_projekt/snake5/out/build/x64-debug/cmake_install.cmake",
+		"C:/Users/peter/source/repos/snake_projekt/snake5/out/build/x64-debug/snake5/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
