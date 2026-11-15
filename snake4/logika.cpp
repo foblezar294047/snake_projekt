@@ -8,27 +8,28 @@
 /*
     TODO:  SOUBORY | po skonceni hry navrat do menu
 */
-const int sirka = 20;  //Hraci pole (22, aby hraci pole bylo 40x20)
+const int sirka = 20;  //Hraci pole )
 const int vyska = 10;
-int x, y, jidloX, jidloY, skore;
+int skore;
 int rychlost;
-int ocasX[200], ocasY[200], delkaOcasu;
 enum smery smer;
 int konec;
+struct souradnice hlava, jidlo;
+struct souradnice_ocas ocas;
 
-int hra;
+
 
 void Start()
 {
     konec = 0;
     smer = prava;
-    x = sirka / 2;
-    y = vyska / 2;   //Spawn hada uprostřed smerem do prava
+    hlava.x = sirka / 2;
+    hlava.y = vyska / 2;   //Spawn hada uprostřed smerem do prava
 
     srand(time(NULL)); //musí být time(NULL), protože by se jidlo spawnovalo na stejnem miste
-    jidloX = rand() % sirka;      //Aby se nespawnulo mimo nebo v hranici
-    jidloY = rand() % vyska;
-    delkaOcasu = 0;
+    jidlo.x = rand() % sirka;      //Aby se nespawnulo mimo nebo v hranici
+    jidlo.y = rand() % vyska;
+    ocas.delka = 0;
 
     while (konec != 1)
     {
@@ -73,20 +74,20 @@ void Vykresleni_pole()
                 printf("\xDB");      //Leva strana hranice - \xDB je znak █ v hexdec
             }
 
-            if (i == y && j == x)
+            if (i == hlava.y && j == hlava.x)
             {
                 printf("O"); //Hlava hada
             }
-            else if (i == jidloY && j == jidloX)
+            else if (i == jidlo.y && j == jidlo.x)
             {
                 printf("\xFE"); //Jidlo
             }
             else
             {
                 int plne = 0;
-                for (int k = 0; k < delkaOcasu; k++)
+                for (int k = 0; k < ocas.delka; k++)
                 {
-                    if (ocasX[k] == j && ocasY[k] == i) //Hleda kde je ocas
+                    if (ocas.x[k] == j && ocas.y[k] == i) //Hleda kde je ocas
                     {
                         printf("o"); //Ocas hada
                         plne = 1;        //Znamena ze misto v poli je uz plne, aby se tam netisklo " "
@@ -145,69 +146,64 @@ void Vstup()
 
 void Pohyb_hada()
 {
-    int predchoziX = ocasX[0];
-    int predchoziY = ocasY[0];
-    int predchozi2X, predchozi2Y; //Pomocna promenna
-    ocasX[0] = x;                    //Aby se posunul ocas za hlavou
-    ocasY[0] = y;
-
-    for (int i = 1; i < delkaOcasu; i++)  //i = 1 protoze se cyklus uz jednou provedl v radcich nad 
+    if (ocas.delka > 0) 
     {
-        predchozi2X = ocasX[i];
-        predchozi2Y = ocasY[i];
-        ocasX[i] = predchoziX;
-        ocasY[i] = predchoziY;             //Posunuti ocasu
-        predchoziX = predchozi2X;
-        predchoziY = predchozi2Y;
+        for (int i = ocas.delka - 1; i > 0; i--) 
+        {
+            ocas.x[i] = ocas.x[i - 1];
+            ocas.y[i] = ocas.y[i - 1];
+        }
+        ocas.x[0] = hlava.x;
+        ocas.y[0] = hlava.y;
     }
 
     switch (smer) //Zmena pozice (souradnic) hlavy hada
     {
     case leva:
-        x--;                //leva = 0, prava = 1, nahoru = 2, dolu = 3
+        hlava.x--;                //leva = 0, prava = 1, nahoru = 2, dolu = 3
         break;
     case prava:
-        x++;
+        hlava.x++;
         break;
     case nahoru:
-        y--;
+        hlava.y--;
         break;
     case dolu:
-        y++;
+        hlava.y++;
         break;
     }
 
-    if (x < 0 || x >= sirka || y < 0 || y >= vyska)  //Pokud hlava je v hranici
+    if (hlava.x < 0 || hlava.x >= sirka || hlava.y < 0 || hlava.y >= vyska)  //Pokud hlava je v hranici
     {
         konec = 1;
     }
 
-    for (int i = 0; i < delkaOcasu; i++)
+    for (int i = 0; i < ocas.delka; i++)
     {
-        if (ocasX[i] == x && ocasY[i] == y)     //Pokud hlava je v ocasu
+        if (ocas.x[i] == hlava.x && ocas.y[i] == hlava.y)     //Pokud hlava je v ocasu
         {
             konec = 1;
         }
     }
 
-    if (x == jidloX && y == jidloY)   //Pokud hlava je v jidle
+    if (hlava.x == jidlo.x && hlava.y == jidlo.y)   //Pokud hlava je v jidle
     {
         skore += 1;
         int zasahuje;
         do
         {
             zasahuje = 0;
-            jidloX = rand() % sirka;       //Znovu spawne jidlo
-            jidloY = rand() % vyska;
+            jidlo.x = rand() % sirka;       //Znovu spawne jidlo
+            jidlo.y = rand() % vyska;
 
-            if (jidloX == x && jidloY == y)  //Pokud se spawne v hlave hada, tak se opakuje cyklus
+            if (jidlo.x == hlava.x && jidlo.y == hlava.y)  //Pokud se spawne v hlave hada, tak se opakuje cyklus
             {
                 zasahuje = 1;
             }
 
-            for (int i = 0; i < delkaOcasu; i++)  //Pokud se spawne v ocase hada
+            for (int i = 0; i < ocas.delka; i++)  //Pokud se spawne v ocase hada
             {
-                if (jidloX == ocasX[i] && jidloY == ocasY[i])
+                if (jidlo.x == ocas.x[i] && jidlo.y == ocas.y[i])
                 {
                     zasahuje = 1;
                     break;       //Abychom necheckovali cely ocas
@@ -215,21 +211,22 @@ void Pohyb_hada()
             }
         } while (zasahuje == 1);
 
-        if (delkaOcasu > 0)     //Protoze se vzdy po snězení jidla ukazovala cast hada v (0, 0) 
+        if (ocas.delka > 0)     //Protoze se vzdy po snězení jidla ukazovala cast hada v (0, 0) 
         {
-            ocasX[delkaOcasu] = ocasX[delkaOcasu - 1];
-            ocasY[delkaOcasu] = ocasY[delkaOcasu - 1];
+            ocas.x[ocas.delka] = ocas.x[ocas.delka - 1];
+            ocas.y[ocas.delka] = ocas.y[ocas.delka - 1];
         }
         else
         {
-            ocasX[delkaOcasu] = x;
-            ocasY[delkaOcasu] = y;
+            ocas.x[ocas.delka] = hlava.x;
+            ocas.y[ocas.delka] = hlava.y;
         }
-        delkaOcasu++;
+        ocas.delka++;
     }
 }
 int menu()
 {
+    int hra;
     system("cls");
     for (int i = 0; i < ((30 - 8) / 2); i++)     //8 radku
     {
